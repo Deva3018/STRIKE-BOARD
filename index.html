@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Sensex Options Trading Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-subtle: #111827;
+      --fg: #f1f5f9;
+      --muted: #64748b;
+      --accent: #10b981;
+      --accent-dim: #059669;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --card: #1e293b;
+      --border: #334155;
+      --chart-bg: #0e1420;
+      --chart-grid: #1e2a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Background pattern */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(10,14,23,0.9) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10,14,23,0.9) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-pass { background: rgba(16,185,129,0.2); color: var(--accent); }
+    .badge-fail { background: rgba(239,68,68,0.2); color: var(--error); }
+    .badge-pending { background: rgba(245,158,11,0.2); color: var(--warning); }
+
+    /* Main content */
+    .main {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 0;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .tab:hover { color: var(--fg); }
+
+    .tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-2px); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Form */
+    .form-section {
+      margin-bottom: 2rem;
+    }
+
+    .form-section h3 {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .trade-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-group label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .input-group input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.5rem;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: white;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+
+    .btn:hover { background: var(--accent-dim); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    /* Results display */
+    .results {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-item:last-child { border-bottom: none; }
+
+    .status-pass { color: var(--accent); font-weight: 500; }
+    .status-fail { color: var(--error); font-weight: 500; }
+    .status-pending { color: var(--warning); font-weight: 500; }
+
+    /* Chart canvas area */
+    .chart-area {
+      background: var(--chart-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .chart-title {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    /* Trade history */
+    .trade-history {
+      max-height: 350px;
+      overflow-y: auto;
+      margin-top: 1rem;
+    }
+
+    .trade-history::-webkit-scrollbar { width: 6px; }
+    .trade-history::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .trade-entry {
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      margin: 0.25rem 0;
+      font-size: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .trade-entry.win { border-left: 3px solid var(--accent); }
+    .trade-entry.loss { border-left: 3px solid var(--error); }
+
+    .trade-entry .day { color: var(--muted); font-size: 0.65rem; }
+    .trade-entry .pnl { font-weight: 600; }
+
+    /* Progress bar */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin: 2rem auto;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 600px;
+      animation: modalIn 0.3s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .summary-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .trade-inputs {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background pattern -->
+  <div class="bg-pattern"></div>
+
+  <!-- Main content -->
+  <div class="content">
+    <div class="header">
+      <div class="logo">SOT</div>
+      <h1>Advanced Trading Challenge</h1>
+      <p class="subtitle">Sensex Options • 1-month daily tracker with analytics</p>
+    </div>
+
+    <div class="main" id="app">
+      <!-- Quick stats -->
+      <div class="stats-grid" id="stats">
+        <!-- Filled by JS -->
+      </div>
+
+      <!-- Trade entry form -->
+      <div class="form-section">
+        <h3>Daily Trade Result</h3>
+        <div class="trade-inputs">
+          <div class="input-group">
+            <label>Trade Type</label>
+            <div class="select-wrapper">
+              <select id="trade-type">
+                <option value="0">0 = Stop Loss (-250rs)</option>
+                <option value="1">1 = TP1 (+250rs net)</option>
+                <option value="2">2 = TP2 (+350rs net)</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Capital After Trade</label>
+            <input type="number" id="capital-input" min="0" step="100" placeholder="e.g., 3250">
+          </div>
+        </div>
+        <button class="btn" onclick="recordTrade()" id="record-btn">
+          📊 Record Trade
+        </button>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="summary-grid" id="summary-grid" style="display: none;">
+        <div class="summary-card">
+          <div class="summary-value mono" id="total-trades">0</div>
+          <div class="summary-label">Total Trades</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value mono" id="win-count">0</div>
+          <div class="summary-label">Wins</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value mono" id="loss-count">0</div>
+          <div class="summary-label">Losses</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value mono" id="net-pnl">₹0</div>
+          <div class="summary-label">Net P&L</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value mono" id="avg-trade">₹0</div>
+          <div class="summary-label">Avg Trade</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value mono" id="best-trade">₹0</div>
+          <div class="summary-label">Best Trade</div>
+        </div>
+      </div>
+
+      <!-- Results area -->
+      <div class="results" id="results" style="display: none;">
+        <h3>📈 Challenge Status</h3>
+        <div class="stat-card">
+          <div class="stat-value mono" id="cumulative-pnl">₹0</div>
+          <div class="stat-label">Cumulative P&L</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value mono" id="win-rate">0%</div>
+          <div class="stat-label">Win Rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value mono" id="drawdown">₹0</div>
+          <div class="stat-label">Max Drawdown</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value mono" id="target-progress">0%</div>
+          <div class="stat-label">Target Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value mono" id="consecutive-losses">0</div>
+          <div class="stat-label">Consecutive Losses</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-area" id="pnl-chart-area" style="display: none;">
+        <div class="chart-title">P&L Progression</div>
+        <canvas id="pnl-chart"></canvas>
+      </div>
+
+      <!-- Trade history -->
+      <div class="form-section" style="display: none;" id="history-section">
+        <h3>📋 Trade Journal</h3>
+        <div class="trade-history" id="trade-history">
+          <!-- Filled by JS -->
+        </div>
+        <div style="margin-top: 1rem;">
+          <button class="btn btn-secondary" onclick="exportTradeData()">📥 Export CSV</button>
+          <button class="btn btn-secondary" onclick="importTradeData()">📤 Import CSV</button>
+        </div>
+      </div>
+
+      <!-- Status badge -->
+      <div id="status-badge" style="margin-top: 1.5rem; padding: 0.75rem; border-radius: 8; text-align: center; display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Pass/Fail Modal -->
+  <div class="modal" id="result-modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h3 id="modal-title">🏆 Challenge Result</h3>
+      <p id="modal-message" class="mono" style="font-size: 1.25rem; margin: 1rem 0;"></p>
+      <div id="modal-stats" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);"></div>
+      <button class="btn" onclick="window.location.reload()" style="width: 100%; margin-top: 1rem;">Start New Challenge</button>
+    </div>
+  </div>
+
+  <script>
+    // ============= CONFIGURATION =============
+    const CONFIG = {
+      initialCapital: 3000,
+      profitTargetPct: 10,
+      maxDrawdownPct: 5,
+      maxConsecutiveLosses: 5,
+      tradeDurationDays: 30
+    };
+
+    const PNL_VALUES = {
+      0: -250,
+      1: 250,
+      2: 350
+    };
+
+    // Trade type display names
+    const tradeTypeNames = {0: 'Stop Loss', 1: 'TP1', 2: 'TP2'};
+
+    // Initialize from localStorage or defaults
+    function initChallenge() {
+      const saved = localStorage.getItem('advancedSensexChallenge');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+      return {
+        startDate: new Date().toISOString().split('T')[0],
+        day: 1,
+        capital: CONFIG.initialCapital,
+        startingCapital: CONFIG.initialCapital,
+        cumulativePnl: 0,
+        winRate: 0,
+        totalTrades: 0,
+        winningTrades: 0,
+        losingTrades: 0,
+        consecutiveLosses: 0,
+        maxConsecutiveLosses: 0,
+        peakCapital: CONFIG.initialCapital,
+        targetAchieved: false,
+        challengePassed: false,
+        tradeHistory: [],
+        dailyPnl: [],
+        capitalHistory: [CONFIG.initialCapital]
+      };
+    }
+
+    let state = initChallenge();
+
+    // ============= CORE FUNCTIONS =============
+
+    function recordTrade() {
+      const tradeType = document.getElementById('trade-type').value;
+      const capitalInput = document.getElementById('capital-input');
+
+      let capitalAfter = parseInt(capitalInput.value) || state.capital;
+      if (capitalAfter < 0 || isNaN(capitalAfter)) {
+        alert('Please enter valid capital amount');
+        return;
+      }
+
+      const pnl = PNL_VALUES[parseInt(tradeType)];
+      const capitalChange = pnl;
+      const newCapital = state.capital + capitalChange;
+
+      const isWin = capitalChange > 0;
+
+      // Update consecutive losses
+      if (isWin) {
+        state.consecutiveLosses = 0;
+      } else {
+        state.consecutiveLosses += 1;
+        state.maxConsecutiveLosses = Math.max(state.maxConsecutiveLosses, state.consecutiveLosses);
+      }
+
+      // Update counts
+      state.totalTrades += 1;
+      if (isWin) {
+        state.winningTrades += 1;
+      } else {
+        state.losingTrades += 1;
+      }
+
+      state.winRate = (state.winningTrades / state.totalTrades) * 100;
+
+      state.capital = newCapital;
+      state.cumulativePnl = newCapital - CONFIG.initialCapital;
+
+      // Track peak capital
+      if (state.capital > state.peakCapital) {
+        state.peakCapital = state.capital;
+      }
+      const drawdown = state.peakCapital - state.capital;
+
+      // Target achievement
+      const targetPct = (state.cumulativePnl / CONFIG.initialCapital) * 100;
+      state.targetAchieved = targetPct >= CONFIG.profitTargetPct;
+
+      // Challenge pass/fail
+      const drawdownLimit = CONFIG.initialCapital * CONFIG.maxDrawdownPct / 100;
+      state.challengePassed = (
+        drawdown <= drawdownLimit &&
+        state.consecutiveLosses < CONFIG.maxConsecutiveLosses &&
+        (state.day >= CONFIG.tradeDurationDays || state.targetAchieved)
+      );
+
+      // Add to trade history
+      const tradeEntry = {
+        day: state.day,
+        type: tradeTypeNames[parseInt(tradeType)],
+        pnl: pnl,
+        capitalChange: capitalChange,
+        newCapital: newCapital,
+        isWin,
+        timestamp: new Date().toISOString()
+      };
+      state.tradeHistory.push(tradeEntry);
+
+      // Update daily P&L chart data
+      state.dailyPnl.push({day: state.day, pnl: pnl, cumulative: state.cumulativePnl});
+      state.capitalHistory.push(state.capital);
+
+      // Save to localStorage
+      localStorage.setItem('advancedSensexChallenge', JSON.stringify(state));
+
+      // Update UI
+      updateUI();
+
+      // Check if challenge over
+      if (state.day >= CONFIG.tradeDurationDays || state.challengePassed || state.consecutiveLosses >= CONFIG.maxConsecutiveLosses) {
+        setTimeout(() => {
+          showResultModal();
+        }, 500);
+      }
+    }
+
+    function updateUI() {
+      // Update stats
+      document.getElementById('cumulative-pnl').textContent = `₹${state.cumulativePnl}`;
+      document.getElementById('win-rate').textContent = `${state.winRate.toFixed(1)}%`;
+      document.getElementById('drawdown').textContent = `₹${state.peakCapital - state.capital}`;
+      document.getElementById('target-progress').textContent = `${state.targetAchieved ? '100%' : ((state.cumulativePnl / CONFIG.initialCapital) * 100).toFixed(1)}%`;
+      document.getElementById('consecutive-losses').textContent = state.consecutiveLosses;
+
+      // Update summary cards
+      document.getElementById('total-trades').textContent = state.totalTrades;
+      document.getElementById('win-count').textContent = state.winningTrades;
+      document.getElementById('loss-count').textContent = state.losingTrades;
+      document.getElementById('net-pnl').textContent = `₹${state.cumulativePnl}`;
+      document.getElementById('avg-trade').textContent = state.totalTrades > 0 ? `₹${(state.cumulativePnl / state.totalTrades).toFixed(1)}` : '₹0';
+      document.getElementById('best-trade').textContent = state.totalTrades > 0 ? `₹${state.tradeHistory.filter(t => t.isWin).reduce((a,b) => a + b.pnl, 0)}` : '₹0';
+
+      // Update challenge status badge
+      updateStatusBadge();
+
+      // Show/hide sections
+      document.getElementById('history-section').style.display = state.day > 1 ? 'block' : 'none';
+      document.getElementById('summary-grid').style.display = state.totalTrades > 0 ? 'grid' : 'none';
+      document.getElementById('results').style.display = state.day > 1 ? 'block' : 'none';
+      document.getElementById('pnl-chart-area').style.display = state.totalTrades > 3 ? 'block' : 'none';
+
+      // Render trade history
+      renderTradeHistory();
+
+      // Update charts
+      updateCharts();
+
+      // Rebuild app HTML
+      document.getElementById('app').innerHTML = getAppHtml();
+    }
+
+    function renderTradeHistory() {
+      const historyDiv = document.getElementById('trade-history');
+      if (state.tradeHistory.length === 0) {
+        historyDiv.innerHTML = '<p style="color: var(--muted);">No trades recorded yet</p>';
+        return;
+      }
+
+      let html = '';
+      state.tradeHistory.forEach(t => {
+        const cls = t.isWin ? 'win' : 'loss';
+        html += `
+          <div class="trade-entry ${cls}">
+            <span>Day ${t.day}: ${t.type}</span>
+            <span class="${cls}">₹${t.pnl}</span>
+          </div>
+        `;
+      });
+      historyDiv.innerHTML = html;
+    }
+
+    function updateStatusBadge() {
+      const badge = document.getElementById('status-badge');
+
+      if (state.challengePassed) {
+        badge.innerHTML = '<div style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 8; font-weight: 500;">🎉 CHALLENGE PASSED</div>';
+        badge.style.display = 'block';
+        document.getElementById('record-btn').disabled = true;
+      } else if (state.consecutiveLosses >= CONFIG.maxConsecutiveLosses) {
+        badge.innerHTML = '<div style="background: var(--error); color: white; padding: 0.5rem 1rem; border-radius: 8; font-weight: 500;">🚨 CHALLENGE FAILED</div>';
+        badge.style.display = 'block';
+        document.getElementById('record-btn').disabled = true;
+      } else if (!state.targetAchieved && state.day >= CONFIG.tradeDurationDays) {
+        badge.innerHTML = '<div style="background: var(--warning); color: white; padding: 0.5rem 1rem; border-radius: 8; font-weight: 500;">⏱️ CHALLENGE ENDED</div>';
+        badge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function showResultModal() {
+      const modal = document.getElementById('result-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalMessage = document.getElementById('modal-message');
+      const modalStats = document.getElementById('modal-stats');
+
+      if (state.challengePassed) {
+        modalTitle.textContent = '🎉 CONGRATULATIONS!';
+        modalMessage.innerHTML = `<strong>Challenge Passed!</strong><br>Profit target (${CONFIG.profitTargetPct}%) achieved<br>Max drawdown respected<br>Consecutive losses within limit`;
+      } else if (state.consecutiveLosses >= CONFIG.maxConsecutiveLosses) {
+        modalTitle.textContent = '🚨 CHALLENGE FAILED';
+        modalMessage.innerHTML = `<strong>Disqualified!</strong><br>Max consecutive losses (${CONFIG.maxConsecutiveLosses}+) exceeded<br>Final P&L: ₹${state.cumulativePnl}`;
+      } else if (!state.targetAchieved && state.day >= CONFIG.tradeDurationDays) {
+        modalTitle.textContent = '⏱️ CHALLENGE ENDED';
+        modalMessage.innerHTML = `<strong>Month Complete</strong><br>Target (${CONFIG.profitTargetPct}%) not achieved<br>Final P&L: ₹${state.cumulativePnl} (${(state.cumulativePnl / CONFIG.initialCapital * 100).toFixed(1)}%)<br>Win rate: ${state.winRate.toFixed(1)}%`;
+      } else {
+        modalTitle.textContent = '📊 Still Running';
+        modalMessage.innerHTML = `<strong>Continue Trading</strong><br>Day ${state.day} of ${CONFIG.tradeDurationDays}<br>Progress: ${((state.cumulativePnl / CONFIG.initialCapital) * 100).toFixed(1)}%`;
+      }
+
+      // Show stats
+      modalStats.innerHTML = `
+        <div class="summary-grid" style="grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1rem;">
+          <div class="summary-card"><div class="summary-value">₹${state.cumulativePnl}</div><div class="summary-label">Final P&L</div></div>
+          <div class="summary-card"><div class="summary-value">${state.winRate.toFixed(1)}%</div><div class="summary-label">Win Rate</div></div>
+          <div class="summary-card"><div class="summary-value">₹${(state.peakCapital - state.capital)}</div><div class="summary-label">Max Drawdown</div></div>
+        </div>
+        <div style="margin-top: 1rem;">
+          <div class="summary-card"><div class="summary-value">${state.totalTrades}</div><div class="summary-label">Total Trades</div></div>
+          <div class="summary-card"><div class="summary-value">${state.winningTrades}</div><div class="summary-label">Wins</div></div>
+          <div class="summary-card"><div class="summary-value">${state.losingTrades}</div><div class="summary-label">Losses</div></div>
+        </div>
+      `;
+
+      modal.style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('result-modal').style.display = 'none';
+      resetChallenge(true);
+    }
+
+    function resetChallenge(keepData = false) {
+      if (keepData) {
+        state.day = 1;
+        state.capital = CONFIG.initialCapital;
+        state.startingCapital = CONFIG.initialCapital;
+        state.cumulativePnl = 0;
+        state.winRate = 0;
+        state.totalTrades = 0;
+        state.winningTrades = 0;
+        state.losingTrades = 0;
+        state.consecutiveLosses = 0;
+        state.maxConsecutiveLosses = 0;
+        state.peakCapital = CONFIG.initialCapital;
+        state.targetAchieved = false;
+        state.challengePassed = false;
+        state.tradeHistory = [];
+        state.dailyPnl = [];
+        state.capitalHistory = [CONFIG.initialCapital];
+      } else {
+        state = {
+          startDate: new Date().toISOString().split('T')[0],
+          day: 1,
+          capital: CONFIG.initialCapital,
+          startingCapital: CONFIG.initialCapital,
+          cumulativePnl: 0,
+          winRate: 0,
+          totalTrades: 0,
+          winningTrades: 0,
+          losingTrades: 0,
+          consecutiveLosses: 0,
+          maxConsecutiveLosses: 0,
+          peakCapital: CONFIG.initialCapital,
+          targetAchieved: false,
+          challengePassed: false,
+          tradeHistory: [],
+          dailyPnl: [],
+          capitalHistory: [CONFIG.initialCapital]
+        };
+      }
+      localStorage.setItem('advancedSensexChallenge', JSON.stringify(state));
+      updateUI();
+    }
+
+    function getAppHtml() {
+      return `
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value mono" id="cumulative-pnl">₹${state.cumulativePnl}</div><div class="stat-label">Cumulative P&L</div></div>
+          <div class="stat-card"><div class="stat-value mono" id="win-rate">${state.winRate.toFixed(1)}%</div><div class="stat-label">Win Rate</div></div>
+          <div class="stat-card"><div class="stat-value mono" id="drawdown">₹${state.peakCapital - state.capital}</div><div class="stat-label">Max Drawdown</div></div>
+          <div class="stat-card"><div class="stat-value mono" id="target-progress">${state.targetAchieved ? '100%' : ((state.cumulativePnl / CONFIG.initialCapital) * 100).toFixed(1)}%</div><div class="stat-label">Target Progress</div></div>
+          <div class="stat-card"><div class="stat-value mono" id="consecutive-losses">${state.consecutiveLosses}</div><div class="stat-label">Consecutive Losses</div></div>
+        </div>
+      `;
+    }
+
+    // ============= CHART FUNCTIONS =============
+
+    function updateCharts() {
+      // P&L Progression Chart
+      const pnlCtx = document.getElementById('pnl-chart').getContext('2d');
+
+      // Destroy existing chart if present
+      if (window.pnlChart) {
+        window.pnlChart.destroy();
+      }
+
+      if (state.dailyPnl.length < 2) {
+        // Show placeholder
+        document.getElementById('pnl-chart').parentElement.style.display = 'none';
+        return;
+      }
+
+      // Extract data
+      const labels = state.dailyPnl.map(d => `Day ${d.day}`);
+      const pnlData = state.dailyPnl.map(d => d.pnl);
+      const cumulativeData = state.dailyPnl.map(d => d.cumulative);
+
+      // Calculate chart dimensions
+      const canvas = document.getElementById('pnl-chart');
+      const maxWidth = 600;
+      const maxHeight = 200;
+      const width = Math.min(canvas.parentElement.clientWidth || maxWidth, maxWidth);
+      const height = Math.min(width * 0.6, maxHeight);
+
+      canvas.width = width;
+      canvas.height = height;
+
+      window.pnlChart = new Chart(pnlCtx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Daily P&L',
+              data: pnlData,
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              tension: 0.2,
+              fill: true,
+              pointRadius: 3,
+              pointHoverRadius: 5
+            },
+            {
+              label: 'Cumulative P&L',
+              data: cumulativeData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16,185,129,0.1)',
+              tension: 0.2,
+              fill: false,
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: false,
+          maintainAspectRatio: false,
+          animation: { duration: 0 },
+          scales: {
+            y: {
+              grid: { color: 'rgba(255,255,255,0.05)' },
+              ticks: { color: '#64748b' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#64748b' }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#64748b' } }
+          }
+        }
+      });
+
+      document.getElementById('pnl-chart').parentElement.style.display = 'block';
+    }
+
+    // ============= EXPORT/IMPORT =============
+
+    function exportTradeData() {
+      if (state.tradeHistory.length === 0) {
+        alert('No trades to export');
+        return;
+      }
+
+      // CSV format
+      let csv = 'Day,Type,P&L,Capital After,Cumulative P&L,Win/Loss,Timestamp\n';
+      state.tradeHistory.forEach(t => {
+        const winLoss = t.isWin ? 'Win' : 'Loss';
+        csv += `${t.day},${t.type},${t.pnl},${t.newCapital},${state.cumulativePnl},${winLoss},${t.timestamp}\n`;
+      });
+
+      // Trigger download
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.setAttribute('href', URL.createObjectURL(blob));
+      link.setAttribute('download', `sensex_trades_${new Date().toISOString().split('T')[0]}.csv`);
+      link.click();
+    }
+
+    function importTradeData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.csv';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const text = e.target.result;
+          const rows = text.split('\n').filter(r => r.trim());
+
+          // Parse and add trades
+          rows.slice(1).forEach(row => {
+            const cols = row.split(',');
+            if (cols.length >= 6) {
+              const day = parseInt(cols[0]);
+              const type = parseInt(cols[1]);
+              const pnl = parseInt(cols[2]);
+              const capital = parseInt(cols[3]);
+              const cumulative = parseInt(cols[4]);
+              const isWin = cols[5] === 'Win';
+
+              if (!isNaN(day) && !isNaN(pnl)) {
+                const tradeEntry = {
+                  day: day,
+                  type: tradeTypeNames[type] || 'Unknown',
+                  pnl: pnl,
+                  capitalChange: pnl,
+                  newCapital: capital,
+                  isWin: isWin,
+                  timestamp: cols[6] || new Date().toISOString()
+                };
+                state.tradeHistory.push(tradeEntry);
+
+                // Recalculate state
+                state.capital = capital;
+                state.cumulativePnl = cumulative;
+                if (pnl > 0) {
+                  state.winningTrades++;
+                } else {
+                  state.losingTrades++;
+                }
+                state.totalTrades++;
+                state.winRate = (state.winningTrades / state.totalTrades) * 100;
+              }
+            }
+          });
+
+          // Recalculate consecutive losses and other metrics
+          recalculateMetrics();
+
+          // Save and update UI
+          localStorage.setItem('advancedSensexChallenge', JSON.stringify(state));
+          updateUI();
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function recalculateMetrics() {
+      // Recalculate from all trade history
+      state.totalTrades = state.tradeHistory.length;
+      state.winningTrades = state.tradeHistory.filter(t => t.isWin).length;
+      state.losingTrades = state.tradeHistory.filter(t => !t.isWin).length;
+
+      if (state.totalTrades > 0) {
+        state.winRate = (state.winningTrades / state.totalTrades) * 100;
+      }
+
+      // Recalculate capital from trade history
+      // This is a simplified recalc - in production you'd want proper back-calculation
+      let totalPnl = 0;
+      state.tradeHistory.forEach(t => {
+        totalPnl += t.pnl;
+      });
+      state.cumulativePnl = totalPnl;
+      state.capital = CONFIG.initialCapital + totalPnl;
+
+      // Peak capital
+      state.peakCapital = CONFIG.initialCapital;
+      state.tradeHistory.forEach(t => {
+        if (t.isWin) {
+          // Add capital for wins
+        }
+      });
+
+      // This is approximate - for a full import, you'd need the starting capital per trade
+    }
+
+    // ============= KEYBOARD SHORTCUTS =============
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check for URL reset flag
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('reset') === 'true') {
+        resetChallenge(false);
+      } else {
+        // Restore state
+        const saved = localStorage.getItem('advancedSensexChallenge');
+        if (saved) {
+          Object.assign(state, JSON.parse(saved));
+        }
+        updateUI();
+      }
+
+      // Form handling
+      const tradeTypeSelect = document.getElementById('trade-type');
+      const capitalInput = document.getElementById('capital-input');
+      const recordBtn = document.getElementById('record-btn');
+
+      // Update P&L display when trade type changes
+      tradeTypeSelect.addEventListener('change', () => {
+        const pnl = PNL_VALUES[parseInt(tradeTypeSelect.value)];
+        capitalInput.value = CONFIG.initialCapital + (state.capital - CONFIG.initialCapital) + pnl;
+      });
+
+      // Record trade button
+      recordBtn.addEventListener('click', recordTrade);
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '2') {
+          document.getElementById('trade-type').value = e.key;
+          document.getElementById('trade-type').dispatchEvent(new Event('change'));
+          if (e.target === document.activeElement || e.target.tagName !== 'INPUT') {
+            recordTrade();
+          }
+        }
+        if (e.key === 'Escape') {
+          closeModal();
+        }
+        if (e.key === 'r' && e.ctrlKey) {
+          resetChallenge(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
